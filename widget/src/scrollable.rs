@@ -1082,13 +1082,14 @@ where
                         && !mouse_over_x_scrollbar) =>
                 {
                     match event {
+                        // Scrolling starts in `FingerMoved` once the finger passes the
+                        // deadband. Starting it here would turn the lift of a plain tap
+                        // into `FingerLost` for the content, so lift-activated children
+                        // (e.g. segmented buttons) never activate.
                         touch::Event::FingerPressed { .. } => {
-                            let Some(position) = cursor_over_scrollable else {
+                            if cursor_over_scrollable.is_none() {
                                 return;
-                            };
-
-                            state.interaction =
-                                Interaction::TouchScrolling(position);
+                            }
                         }
                         touch::Event::FingerMoved { .. } => {
                             let Some(cursor_position) = cursor.position()
